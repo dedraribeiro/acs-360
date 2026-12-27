@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ACS Território">
+<meta name="theme-color" content="#0d6efd">
+<title>ACS – Meu Território</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f2f4f8;--card:#ffffff;--txt:#1e293b;--sub:#64748b;--pri:#0d6efd;--pri2:#0b5ed7;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--bd:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);padding-bottom:84px;font-size:15px}
+header{background:var(--pri);color:#fff;padding:16px;padding-top:max(16px,env(safe-area-inset-top));position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+header h1{font-size:19px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+header small{font-size:12px;opacity:.9;font-weight:400}
+.wrap{padding:14px;max-width:700px;margin:auto}
+.sec{display:none}.sec.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);padding:14px;border-radius:14px;border:1px solid var(--bd);box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.kpi b{font-size:24px;display:block;color:var(--pri);margin-bottom:2px}
+.kpi span{font-size:12px;color:var(--sub);font-weight:600}
+.kpi.err b{color:var(--err)}.kpi.warn b{color:var(--warn)}.kpi.ok b{color:var(--ok)}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid var(--bd);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h3{font-size:16px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card p{font-size:13px;color:var(--sub);margin:3px 0}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.tag{font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600;background:#e0e7ff;color:#1d4ed8}
+.tag.err{background:#fee2e2;color:#b91c1c}.tag.warn{background:#fef3c7;color:#b45309}.tag.ok{background:#dcfce7;color:#15803d}
+.btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+button,.btn-lbl{border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-align:center}
+.b-pri{background:var(--pri);color:#fff}.b-ok{background:var(--ok);color:#fff}.b-warn{background:var(--warn);color:#fff}.b-err{background:var(--err);color:#fff}.b-sec{background:#e2e8f0;color:var(--txt)}
+.search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);font-size:15px;margin-bottom:10px;background:#fff}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.filtros button{white-space:nowrap;border-radius:20px;padding:7px 13px;background:#fff;border:1px solid var(--bd);color:var(--sub)}
+.filtros button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav button{flex:1;background:none;border-radius:0;flex-direction:column;padding:9px 2px;font-size:11px;color:var(--sub);gap:3px}
+nav button.on{color:var(--pri);font-weight:700}
+nav button span{font-size:18px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.m-box{background:#fff;width:100%;max-width:650px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow-y:auto}
+.m-box h2{font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;font-size:15px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.checks label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--txt);font-weight:400;background:#f8fafc;padding:7px;border-radius:8px;border:1px solid var(--bd)}
+.box{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.box h3{font-size:15px;margin-bottom:6px}
+.box p{font-size:13px;color:var(--sub);margin-bottom:10px;line-height:1.4}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 18px;border-radius:25px;font-size:13px;font-weight:600;z-index:99;display:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.file-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span>🩺 ACS – Meu Território</span>
+    <small id="stOffline">Offline Pronto</small>
+  </h1>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<div class="wrap">
+  <section id="sec-painel" class="sec on">
+    <div class="grid">
+      <div class="kpi"><b id="kTotal">0</b><span>Total Cadastrados</span></div>
+      <div class="kpi err"><b id="kAtras">0</b><span>Visitas Atrasadas</span></div>
+      <div class="kpi warn"><b id="kProx">0</b><span>Vencem em 7 dias</span></div>
+      <div class="kpi ok"><b id="kMes">0</b><span>Visitados no Mês</span></div>
+    </div>
+
+    <div class="box">
+      <h3>📊 Indicadores Saúde Brasil 360</h3>
+      <div id="resumoInd" style="font-size:13px;line-height:1.8;color:var(--txt)"></div>
+    </div>
+
+    <div class="box">
+      <h3>🚨 Prioridades de Visita Hoje</h3>
+      <div id="listaPrioridades"></div>
+    </div>
+  </section>
+
+  <section id="sec-cidadaos" class="sec">
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input type="search" id="busca" class="search" style="margin:0" placeholder="Buscar por nome, rua, CPF, CNS ou condição...">
+      <button type="button" class="b-pri" onclick="abrirModal()">+ Novo</button>
+    </div>
+    <div class="filtros" id="filtros">
+      <button type="button" class="on" data-f="todos">Todos</button>
+      <button type="button" data-f="atrasados">Atrasados</button>
+      <button type="button" data-f="gestante">Gestantes</button>
+      <button type="button" data-f="crianca">Crianças &lt;2a</button>
+      <button type="button" data-f="hipertenso">Hipertensos</button>
+      <button type="button" data-f="diabetico">Diabéticos</button>
+      <button type="button" data-f="idoso">Idosos</button>
+      <button type="button" data-f="acamado">Acamados</button>
+    </div>
+    <div id="listaCidadaos"></div>
+  </section>
+
+  <section id="sec-roteiro" class="sec">
+    <div class="box">
+      <h3>🗺️ Roteiro do Dia por Rua / Microárea</h3>
+      <p>Agrupamento automático das visitas atrasadas ou próximas por endereço para otimizar seu trajeto a pé.</p>
+      <div id="listaRoteiro"></div>
+    </div>
+  </section>
+
+  <section id="sec-dados" class="sec">
+    <div class="box">
+      <h3>📥 Importar Relatório CSV do e-SUS PEC</h3>
+      <p>Exporte a lista de cidadãos ou relatório operacional do e-SUS PEC em CSV e selecione o arquivo abaixo. O sistema atualiza os dados sem duplicar CPF/CNS e calcula os prazos automaticamente.</p>
+      <input type="file" id="inputCsv" class="file-hidden" accept=".csv,.txt,text/csv,text/plain" onchange="processarArquivoCSV(this)">
+      <label for="inputCsv" class="btn-lbl b-pri" style="width:100%">Selecionar Arquivo CSV</label>
+    </div>
+
+    <div class="box">
+      <h3>💾 Backup Completo (JSON)</h3>
+      <p>Salve uma cópia de segurança no iCloud/Arquivos do iPhone ou restaure seus dados a qualquer momento.</p>
+      <div class="btns">
+        <button type="button" class="b-ok" style="flex:1" onclick="exportarJSON()">Exportar Backup</button>
+        <input type="file" id="inputJson" class="file-hidden" accept=".json,application/json" onchange="processarArquivoJSON(this)">
+        <label for="inputJson" class="btn-lbl b-sec" style="flex:1">Restaurar Backup</label>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>⚠️ Zona de Manutenção</h3>
+      <p>Use apenas se desejar apagar todos os registros locais do aparelho.</p>
+      <button type="button" class="b-err" style="width:100%" onclick="limparTudo()">Apagar Todos os Dados</button>
+    </div>
+  </section>
+</div>
+
+<div id="modal" class="modal">
+  <div class="m-box">
+    <h2><span id="mTitulo">Novo Cidadão</span> <button type="button" class="b-sec" onclick="fecharModal()">✕</button></h2>
+    <input type="hidden" id="fId">
+    <div class="fg"><label>Nome Completo *</label><input id="fNome"></div>
+    <div class="row2">
+      <div class="fg"><label>CPF ou CNS</label><input id="fDoc" inputmode="numeric"></div>
+      <div class="fg"><label>Data Nascimento</label><input type="date" id="fNasc" onchange="recalcularPrazoForm()"></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>Sexo</label>
+        <select id="fSexo">
+          <option value="">Não informado</option>
+          <option value="Feminino">Feminino</option>
+          <option value="Masculino">Masculino</option>
+        </select>
+      </div>
+      <div class="fg"><label>Raça/Cor</label>
+        <select id="fRaca">
+          <option value="">Não informado</option>
+          <option value="Branca">Branca</option>
+          <option value="Preta">Preta</option>
+          <option value="Parda">Parda</option>
+          <option value="Amarela">Amarela</option>
+          <option value="Indígena">Indígena</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>Telefone / WhatsApp</label><input id="fTel" inputmode="tel"></div>
+      <div class="fg"><label>Microárea</label><input id="fMicro" placeholder="Ex: 01"></div>
+    </div>
+    <div class="row2">
+      <div class="fg"><label>CEP (Busca Online)</label><input id="fCep" inputmode="numeric" maxlength="9" onblur="buscarCEP(this.value)"></div>
+      <div class="fg"><label>Número / Compl.</label><input id="fNum"></div>
+    </div>
+    <div class="fg"><label>Logradouro (Rua / Av.)</label><input id="fRua"></div>
+    <div class="fg"><label>Bairro</label><input id="fBairro"></div>
+    <div class="row2">
+      <div class="fg"><label>Última Visita</label><input type="date" id="fUltima" onchange="recalcularPrazoForm()"></div>
+      <div class="fg"><label>Próxima Visita (Prazo)</label><input type="date" id="fProxima"></div>
+    </div>
+    <div class="fg">
+      <label>Condições / Marcadores Saúde Brasil 360</label>
+      <div class="checks" id="fConds">
+        <label><input type="checkbox" value="gestante" onchange="recalcularPrazoForm()"> Gestante (30d)</label>
+        <label><input type="checkbox" value="crianca" onchange="recalcularPrazoForm()"> Criança &lt;2a (30d)</label>
+        <label><input type="checkbox" value="hipertenso" onchange="recalcularPrazoForm()"> Hipertenso (90d)</label>
+        <label><input type="checkbox" value="diabetico" onchange="recalcularPrazoForm()"> Diabético (90d)</label>
+        <label><input type="checkbox" value="idoso" onchange="recalcularPrazoForm()"> Idoso (90d)</label>
+        <label><input type="checkbox" value="acamado" onchange="recalcularPrazoForm()"> Acamado/Domic. (90d)</label>
+        <label><input type="checkbox" value="saude_mental" onchange="recalcularPrazoForm()"> Saúde Mental (90d)</label>
+        <label><input type="checkbox" value="preventivo" onchange="recalcularPrazoForm()"> Preventivo/Mama</label>
+      </div>
+    </div>
+    <div class="fg"><label>Observações da Visita / Pendências</label><textarea id="fObs" rows="2"></textarea></div>
+    <div class="btns">
+      <button type="button" class="b-pri" style="flex:2;padding:13px;font-size:15px" onclick="salvarCidadao()">Salvar Cadastro</button>
+      <button type="button" id="btnExcluir" class="b-err" style="flex:1;padding:13px;font-size:15px;display:none" onclick="excluirCidadao()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button type="button" class="on" onclick="mudarAba('painel',this)"><span>📊</span>Painel</button>
+  <button type="button" onclick="mudarAba('cidadaos',this)"><span>👥</span>Cidadãos</button>
+  <button type="button" onclick="mudarAba('roteiro',this)"><span>🗺️</span>Roteiro</button>
+  <button type="button" onclick="mudarAba('dados',this)"><span>⚙️</span>Dados</button>
+</nav>
+
+<script src="app1.js"></script>
+<script src="app2.js"></script>
+</body>
+</html>
